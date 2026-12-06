@@ -519,7 +519,7 @@
     </div>
     
     <div class="form-group">
-        <label for="userName">שם מלא:</label>
+        <label for="userName">שם פרטי ושם משפחה (חובה):</label>
         <div class="input-wrapper">
             <span class="input-icon">👤</span>
             <input type="text" id="userName" placeholder="לדוגמה: ישראל ישראלי">
@@ -557,7 +557,7 @@
     💡 <strong>לידיעתכם:</strong> המידע שאתם מזינים נשמר אצלכם בדפדפן בלבד ולא נאסף לשום מאגר. במקביל, כדי להפעיל לחץ מקסימלי, בעת השליחה המערכת תוסיף אוטומטית בעותק נסתר (BCC) את ראש העיר, נבחרי הציבור הרלוונטיים, הדרג המקצועי בעירייה ואת ועד המאבק.
 </div>
         
-        <div id="globalFormError" class="global-error">⚠️ אנא מלאו את כל השדות המסומנים באדום כדי להמשיך.</div>
+        <div id="globalFormError" class="global-error">⚠️ אנא מלאו את כל השדות המסומנים באדום. ודאו שהזנתם גם שם פרטי וגם שם משפחה!</div>
         <button class="btn btn-gmail" onclick="processEmail('gmail_web')">✉️ שליחה מהירה דרך ג'ימייל (מומלץ למחשב)</button>
         <button class="btn btn-green" onclick="processEmail('open')">📲 שליחה מהירה דרך אפליקציית המייל בטלפון</button>
         
@@ -703,14 +703,25 @@
 
         // מערכת ולידציה ויזואלית
         let isValid = true;
-        const elements = [nameEl, idEl, addressEl, phoneEl]; // שדה הטלפון הוחזר לחובה לפי דרישת משרד התחבורה!
+        const elements = [nameEl, idEl, addressEl, phoneEl];
         
         elements.forEach(el => {
             if (!el.value.trim()) {
                 el.classList.add('input-error');
                 isValid = false;
             } else {
-                el.classList.remove('input-error');
+                // ולידציה מיוחדת לשדה השם: בדיקה שיש לפחות שתי מילים (שם פרטי + שם משפחה)
+                if (el.id === 'userName') {
+                    const wordCount = el.value.trim().split(/\s+/).length;
+                    if (wordCount < 2) {
+                        el.classList.add('input-error');
+                        isValid = false;
+                    } else {
+                        el.classList.remove('input-error');
+                    }
+                } else {
+                    el.classList.remove('input-error');
+                }
             }
         });
 
