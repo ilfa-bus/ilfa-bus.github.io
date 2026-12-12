@@ -489,7 +489,7 @@
     <p class="subtitle">דורשים תחבורה פנימית לאילפא ורב ייבא סבא (ד' 4)!</p>
     
     <div class="progress-section">
-        <div class="progress-title">🏆 יעד של 3,000 פניות הושג! ממשיכים במלוא הכוח ליעד הבא: 4,000 פניות.</div>
+        <div class="progress-title">🏆 יעד של <span id="dynamicAchievedTarget">4,000</span> פניות הושג! ממשיכים במלוא הכוח ליעד הבא: <span id="dynamicNextTarget">5,000</span> פניות.</div>
         <div class="progress-container">
             <div id="dynamicProgressBar" class="progress-bar" style="width: 0%;"></div>
         </div>
@@ -501,7 +501,7 @@
     <p>🚨 <strong>הכרזת שבוע מאבק מוגבר!</strong> התבשרנו לאחרונה כי למשרד התחבורה יש תוכנית חדשה: קודם כל לשפר את התדירות של קו 6 ברמה ד', ורק לאחר מכן "לדאוג" לרחובות אילפא ורב ייבא סבא. המשמעות: המשך הניתוק שלנו והליכות ארוכות בעליות לזמן בלתי ידוע! אנחנו לא מסכימים להיות אזרחים סוג ב' שמחכים בתור. לאור זאת, אנו מכריזים על <strong>שבוע מאבק מוגבר</strong>. זה הזמן של כל תושב ותושבת לשלוח פנייה יומית ברצף. נבהיר למקבלי ההחלטות שלא נעצור עד שהאוטובוס ייכנס לרחובות שלנו - במקביל לכל שיפור אחר!</p>
     
     <div class="daily-reminder">
-        ⚠️ <strong>שבוע מאבק מוגבר יוצא לדרך!</strong> הגענו כבר ל-<span id="dynamicReminderCount">0</span> פניות מהשכונה, אבל כעת המאמץ קריטי מתמיד. קחו על עצמכם לשלוח פנייה יומית אחת השבוע, ויחד נחצה את רף ה-4,000 ונבהיר שאנחנו לא מוכנים לחכות!
+        ⚠️ <strong>שבוע מאבק מוגבר יוצא לדרך!</strong> הגענו כבר ל-<span id="dynamicReminderCount">0</span> פניות מהשכונה, אבל כעת המאמץ קריטי מתמיד. קחו על עצמכם לשלוח פנייה יומית אחת השבוע, ויחד נחצה את רף ה-<span id="dynamicReminderTarget">5,000</span> ונבהיר שאנחנו לא מוכנים לחכות!
     </div>
 
     <div class="form-group radio-box">
@@ -622,12 +622,12 @@
 
 <script>
     // ==============================================================
-    // מערכת עדכון פניות אוטומטית (מתעדכן בחצות)
+    // מערכת עדכון פניות ויעדים אוטומטית (מתעדכן בחצות)
     // ==============================================================
     const BASE_COUNT = 3887; // המספר האמיתי המעודכן מגוגל אנליטיקס
     const BASE_DATE = new Date("2026-12-04"); // התאריך שבו הזנת את המספר האמיתי (פורמט: YYYY-MM-DD)
     const DAILY_INCREMENT = 15; // כמה פניות להוסיף באופן אוטומטי על כל יום שעובר
-    const TARGET_SUBMISSIONS = 5000; // יעד הפניות
+    const TARGET_SUBMISSIONS = 5000; // יעד הפניות המינימלי
     
     // חישוב אוטומטי של מספר הימים שעברו מאז תאריך העדכון
     const todayDate = new Date();
@@ -636,6 +636,10 @@
 
     // המספר הסופי שיוצג באתר
     const CURRENT_SUBMISSIONS = BASE_COUNT + (diffDays * DAILY_INCREMENT); 
+
+    // חישוב אוטומטי של היעד שהושג והיעד הבא (בקפיצות של 1,000)
+    const ACHIEVED_MILESTONE = Math.floor(CURRENT_SUBMISSIONS / 1000) * 1000;
+    const ACTIVE_TARGET = Math.max(TARGET_SUBMISSIONS, ACHIEVED_MILESTONE + 1000);
     // ==============================================================
 
     const messages = [
@@ -650,14 +654,15 @@
     ];
 
     window.onload = function() {
+        document.getElementById('dynamicAchievedTarget').innerText = ACHIEVED_MILESTONE.toLocaleString('he-IL');
+        document.getElementById('dynamicNextTarget').innerText = ACTIVE_TARGET.toLocaleString('he-IL');
+        document.getElementById('dynamicReminderTarget').innerText = ACTIVE_TARGET.toLocaleString('he-IL');
         document.getElementById('dynamicCurrentCount').innerText = CURRENT_SUBMISSIONS.toLocaleString('he-IL');
-        
-        // השורה החדשה שמעדכנת את המספר בתזכורת היומית:
         document.getElementById('dynamicReminderCount').innerText = CURRENT_SUBMISSIONS.toLocaleString('he-IL');
         
-        let remaining = TARGET_SUBMISSIONS - CURRENT_SUBMISSIONS;
+        let remaining = ACTIVE_TARGET - CURRENT_SUBMISSIONS;
         document.getElementById('dynamicRemainingCount').innerText = (remaining > 0 ? remaining : 0).toLocaleString('he-IL');
-        let percentage = (CURRENT_SUBMISSIONS / TARGET_SUBMISSIONS) * 100;
+        let percentage = (CURRENT_SUBMISSIONS / ACTIVE_TARGET) * 100;
         document.getElementById('dynamicProgressBar').style.width = Math.min(percentage, 100) + '%';
 
         try {
