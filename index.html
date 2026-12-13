@@ -562,7 +562,7 @@
         <button class="btn btn-green" onclick="processEmail('open')">📲 שליחה מהירה דרך אפליקציית המייל בטלפון</button>
         
         <div id="emailFallbackWarning" style="display: none; color: #e53e3e; font-weight: bold; margin-bottom: 15px; background-color: #fed7d7; padding: 12px; border-radius: 8px;">
-            ⏳ מנסה לפתוח חלונית המייל... <br>אם לא נפתחה לכם הודעה חדשה כעת (ייתכן והדפדפן חוסם זאת), אנא לחצו על הכפתור האפור למטה להעתקה ידנית.
+            ⏳ מנסה לפתוח את חלונית המייל... <br>אם לא נפתחה לכם הודעה חדשה כעת (ייתכן והדפדפן חוסם זאת), אנא לחצו על הכפתור האפור למטה להעתקה ידנית.
         </div>
         
         <button class="btn btn-secondary" onclick="processEmail('copy')">העתקה ושליחה באופן ידני (למי שנתקל בבעיה)</button>
@@ -746,19 +746,56 @@
             localStorage.setItem('residentType', residentType);
         } catch(e) {}
 
-        // רשימות כתובות מופרדות לפיצול חכם (70% משרד התחבורה, 30% ישירות לעירייה)
+        // רשימות כתובות מופרדות לפיצול חכם (70% משרד התחבורה, 30% פנייה ישירה אישית לבכיר בעירייה)
         const motEmail = "pniotcrm@mot.gov.il";
         const committeeEmails = "ilfabus@gmail.com";
-        const municipalityEmails = "lishkatr@bshemesh.co.il,Dvori@Bshemesh.co.il,A573155610@gmail.com,BrachaHa@bshemesh.co.il,TB-Han@bshemesh.co.il,shmuelg@Bshemesh.co.il,avim@bshemesh.co.il,michal.l@Bshemesh.co.il,bennyl@bshemesh.co.il,doritu@bshemesh.co.il,dudis@bshemesh.co.il,th-han@bshemesh.co.il,chayas@bshemesh.co.il";
+        const allMunicipalityEmails = [
+            "lishkatr@bshemesh.co.il",
+            "shmuelg@Bshemesh.co.il",
+            "bennyl@bshemesh.co.il",
+            "A573155610@gmail.com",
+            "Dvori@Bshemesh.co.il",
+            "BrachaHa@bshemesh.co.il",
+            "TB-Han@bshemesh.co.il",
+            "avim@bshemesh.co.il",
+            "michal.l@Bshemesh.co.il",
+            "doritu@bshemesh.co.il",
+            "dudis@bshemesh.co.il",
+            "th-han@bshemesh.co.il",
+            "chayas@bshemesh.co.il"
+        ];
+
+        // מאגר משוקלל לבחירת הנמען האישי בשדה "אל" בפניות הישירות לעירייה (דגש גבוה לבני לוינשטיין, ראש העיר, לשכת רה"ע, פרנקל ומחלקת תנועה)
+        const weightedDirectRecipients = [
+            "bennyl@bshemesh.co.il", "bennyl@bshemesh.co.il", "bennyl@bshemesh.co.il", "bennyl@bshemesh.co.il",
+            "lishkatr@bshemesh.co.il", "lishkatr@bshemesh.co.il", "lishkatr@bshemesh.co.il",
+            "shmuelg@Bshemesh.co.il", "shmuelg@Bshemesh.co.il", "shmuelg@Bshemesh.co.il",
+            "A573155610@gmail.com", "A573155610@gmail.com",
+            "TB-Han@bshemesh.co.il", "TB-Han@bshemesh.co.il",
+            "th-han@bshemesh.co.il", "th-han@bshemesh.co.il",
+            "Dvori@Bshemesh.co.il",
+            "BrachaHa@bshemesh.co.il",
+            "avim@bshemesh.co.il",
+            "michal.l@Bshemesh.co.il",
+            "doritu@bshemesh.co.il",
+            "dudis@bshemesh.co.il",
+            "chayas@bshemesh.co.il"
+        ];
+
         const isMunicipalityDirect = Math.random() < 0.30;
         let toEmail = "";
         let bccEmails = "";
         let messagePairs = [];
 
         if (isMunicipalityDirect) {
-            // 30%: שליחה ישירה לראש העיר, נבחרי הציבור ומחלקת התנועה (ללא משרד התחבורה, עוקף סינון BCC/mot)
-            toEmail = municipalityEmails;
-            bccEmails = committeeEmails;
+            // 30%: שליחה ישירה לנמען אחד בלבד בשדה "אל", וכל שאר חברי העירייה + הוועד ב-BCC (ללא כפילות וללא משרד התחבורה)
+            const selectedTo = weightedDirectRecipients[Math.floor(Math.random() * weightedDirectRecipients.length)];
+            const otherMunicipality = allMunicipalityEmails.filter(
+                email => email.toLowerCase() !== selectedTo.toLowerCase()
+            );
+
+            toEmail = selectedTo;
+            bccEmails = otherMunicipality.join(",") + "," + committeeEmails;
 
             if (residentType === 'resident') {
                 messagePairs = [
@@ -798,7 +835,7 @@
         } else {
             // 70%: שליחה ישירה למשרד התחבורה עם העירייה והוועד בעותק נסתר
             toEmail = motEmail;
-            bccEmails = municipalityEmails + "," + committeeEmails;
+            bccEmails = allMunicipalityEmails.join(",") + "," + committeeEmails;
 
             if (residentType === 'resident') {
                 messagePairs = [
